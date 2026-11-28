@@ -1,5 +1,5 @@
 // 1912CITIES v0.49: navigation network-first, never rewrite HTML in the service worker.
-const CACHE="1912cities-static-v0.49";
+const CACHE="1912cities-static-v0.98";
 self.addEventListener("install",event=>{self.skipWaiting()});
 self.addEventListener("activate",event=>{
  event.waitUntil((async()=>{
@@ -15,10 +15,10 @@ self.addEventListener("fetch",event=>{
   const cache=await caches.open(CACHE);
   try{
    const response=await fetch(request,{cache:"no-store"});
-   if(response.ok)await cache.put("./index.html",response.clone());
+   if(response.ok)await cache.put(request,response.clone());
    return response;
   }catch(error){
-   return await cache.match("./index.html")||Response.error();
+   return await cache.match(request)||Response.error();
   }
  })());
 });
