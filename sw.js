@@ -1,24 +1,11 @@
-// 1912CITIES v0.49: navigation network-first, never rewrite HTML in the service worker.
-const CACHE="1912cities-static-v0.99.1";
-self.addEventListener("install",event=>{self.skipWaiting()});
-self.addEventListener("activate",event=>{
- event.waitUntil((async()=>{
-  const keys=await caches.keys();
-  await Promise.all(keys.filter(key=>key.startsWith("1912cities-")&&key!==CACHE).map(key=>caches.delete(key)));
-  await self.clients.claim();
- })());
-});
-self.addEventListener("fetch",event=>{
- const request=event.request;
- if(request.method!=="GET"||request.mode!=="navigate")return;
- event.respondWith((async()=>{
-  const cache=await caches.open(CACHE);
-  try{
-   const response=await fetch(request,{cache:"no-store"});
-   if(response.ok)await cache.put(request,response.clone());
-   return response;
-  }catch(error){
-   return await cache.match(request)||Response.error();
-  }
- })());
+const CACHE="1912cities-offline-v0.99.23";
+const root=new URL("./",self.location.href);
+const shell=new URL("index.html",root).href;
+const assets=["mqm-icon.png","mqm-logo.png","manifest.webmanifest?v=2","auth-config.js"].map(x=>new URL(x,root).href).concat(["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js","https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.94.1/dist/umd/supabase.min.js","https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"]);
+self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.add(new Request(shell,{cache:"reload"}));await Promise.allSettled(assets.map(x=>c.add(x)));await self.skipWaiting()})()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(k.startsWith("1912cities-")&&k!==CACHE)await caches.delete(k)})()));
+self.addEventListener("fetch",e=>{const q=e.request,u=new URL(q.url);if(q.method!=="GET")return;
+if(q.mode==="navigate"&&u.origin===root.origin&&(u.pathname===root.pathname||u.pathname===new URL(shell).pathname)){e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(q,{cache:"no-store"});if(r.ok&&!u.searchParams.has("code")&&!u.searchParams.has("error"))await c.put(shell,r.clone());return r}catch(err){return await c.match(shell)||Response.error()}})());return}
+if(!assets.includes(q.url))return;
+e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(q);if(r.ok||r.type==="opaque")await c.put(q,r.clone());return r}catch(err){return await c.match(q)||Response.error()}})());
 });
