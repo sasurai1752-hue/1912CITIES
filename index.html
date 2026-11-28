@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#2864e8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="1912CITIES">
+<meta name="apple-mobile-web-app-title" content="My Quest Map">
 <link rel="icon" type="image/png" href="./mqm-icon.png">
 <link rel="apple-touch-icon" href="./mqm-logo.png">
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest?v=2">
 <title>My Quest Map Beta v0.99.12</title>
 <script>
 (function(){const key="1912-theme",media=window.matchMedia("(prefers-color-scheme: dark)");let theme="system";try{theme=localStorage.getItem(key)||"system"}catch(e){}if(!["system","light","dark"].includes(theme))theme="system";function apply(){const root=document.documentElement,dark=theme==="dark"||(theme==="system"&&media.matches);root.dataset.theme=dark?"dark":"light";root.dataset.palette="classic";root.style.colorScheme=dark?"dark":"light";root.style.removeProperty("--accent-user");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?"#101722":"#f5f7fb";document.querySelectorAll("[data-theme-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme)))}window.get1912Theme=()=>theme;window.set1912Theme=next=>{if(!["system","light","dark"].includes(next))return;theme=next;try{localStorage.setItem(key,theme)}catch(e){}apply()};if(media.addEventListener)media.addEventListener("change",apply);else media.addListener(apply);apply()})();
