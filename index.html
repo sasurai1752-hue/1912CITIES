@@ -561,8 +561,8 @@ const NEWS_ITEMS=[
 ];
 const NEWS_READ_KEY="1912-news-last-read";
 function newsUnread(){try{return localStorage.getItem(NEWS_READ_KEY)!==NEWS_ITEMS[0].id}catch(e){return true}}
-function openNews(){page="news";try{localStorage.setItem(NEWS_READ_KEY,NEWS_ITEMS[0].id)}catch(e){}render();window.scrollTo(0,0)}
-function closeNews(){page="home";render();window.scrollTo(0,0)}
+function openNews(){mqEdition="";page="news";try{localStorage.setItem(NEWS_READ_KEY,NEWS_ITEMS[0].id)}catch(e){}render();window.scrollTo(0,0)}
+function closeNews(){mqOpen()}
 
 const TOTAL=1912, ADMIN=171, MUNICIPAL=1741;
 const AREA_LABELS="北海道:石狩,渡島,後志,上川,胆振,釧路,十勝,網走,空知,留萌,宗谷,根室,檜山,日高|青森県:東青,中南,三八,西北,上北,下北|岩手県:盛岡,沿岸,県南,県北|宮城県:仙台,石巻,気仙沼・本吉,仙南,登米,栗原,大崎|秋田県:県央,県南,県北|山形県:村山,置賜,庄内,最上|福島県:中通り,会津,浜通り|茨城県:県央,県北,県南,県西,鹿行|栃木県:県央,県南,県北|群馬県:中毛,西毛,東毛,北毛|埼玉県:中央,西部,北部,東部,秩父|千葉県:中央,東,西,南|東京都:区部,多摩,島嶼部|神奈川県:横浜,川崎,県央,横須賀三浦,湘南,県西|新潟県:下越,中越,上越,佐渡|富山県:呉東,呉西|石川県:加賀,能登|福井県:嶺北,嶺南|山梨県:国中,郡内|長野県:北信,中信,東信,南信|岐阜県:美濃,飛騨|静岡県:中部,西部,東部|愛知県:尾張,東三河,西三河,知多|三重県:中南勢,北勢,伊勢志摩,伊賀,東紀州|滋賀県:湖南,湖東,湖北,湖西|京都府:南部,北部|大阪府:大阪,泉北,泉南,豊能,三島,北河内,中河内,南河内|兵庫県:阪神,播磨,淡路,但馬,丹波|奈良県:北和,中和,南和,宇陀,西和,吉野|和歌山県:和歌山,紀北,紀中,紀南|鳥取県:東部,西部,中部|島根県:出雲,石見,隠岐|岡山県:備前,備中,美作|広島県:安芸,備後,備北,芸北|山口県:豊関,厚狭,山防,長北,周南,岩柳|徳島県:東部,南部,中央,西部|香川県:東讃,中讃,西讃|愛媛県:中予,東予,南予|高知県:中部,東部,西部|福岡県:北九州,福岡,筑後,筑豊|佐賀県:佐賀,唐津,東部,伊万里,杵島|長崎県:長崎,県北,島原,県央,対馬,壱岐,五島|熊本県:県央,県南,県北|大分県:中部,東部,北部,西部,南部,豊肥|宮崎県:南部平野,南部山沿い,北部平野,北部山沿い|鹿児島県:鹿児島,大隈,南薩,北薩,熊毛,姶良,大島|沖縄県:那覇,中部,八重山,名護,南部,山原,西海岸,南部離島,伊平屋伊是名".split("|").flatMap(x=>{const [pref,names]=x.split(":");return names.split(",").map(name=>[pref,name])});
@@ -1679,10 +1679,10 @@ function render(){
  document.documentElement.dataset.edition=editionActive?mqEdition:"";
  mqMapDispose();
  const nav=$("mqNav");if(nav){const modern=!!mqEdition&&mqEdition!=="1912CITIES"&&page==="editions";const legacy=mqEdition==="1912CITIES"&&page!=="editions"&&page!=="settings"&&page!=="expenses";nav.style.display=modern||legacy?"":"none";const tabs=nav.querySelectorAll(".tab");const labels=["ホーム",mqEdition==="47PREFECTURES"?"都道府県":mqEdition==="171WARDS"?"行政区":"自治体","マップ","訪問記録","ライセンス"];const views=["overview","list","map","records","license"];tabs.forEach((t,i)=>{t.textContent=labels[i];t.onclick=ev=>{ev.stopImmediatePropagation();if(modern)mqViewOpen(views[i]);else{page=t.dataset.page;render();window.scrollTo(0,0)}};t.classList.toggle("active",modern?mqView===views[i]:page===t.dataset.page)})}
- const bellTop=$("newsBell");if(bellTop)bellTop.hidden=page!=="home";
+ const bellTop=$("newsBell");if(bellTop)bellTop.hidden=!(page==="editions"&&!mqEdition);const dotTop=$("newsDot");if(dotTop)dotTop.hidden=!newsUnread();
  if(page==="editions"){mqRender();return}
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.page===((page==="expenses")?"expenses":(page==="news"||page==="achievements")?"home":(page==="plans"||page==="routes"||page==="linecolors")?"list":page)));
-  const bell=$("newsBell");if(bell)bell.hidden=page!=="home";const dot=$("newsDot");if(dot)dot.hidden=!newsUnread();
+  const bell=$("newsBell");if(bell)bell.hidden=true;const dot=$("newsDot");if(dot)dot.hidden=!newsUnread();
  const main=$("main"), done=doneCodes();
  if(page==="settings"){main.innerHTML=mqSettings();return}
  if(page==="expenses"){main.innerHTML=expHtml();return}
@@ -1699,7 +1699,7 @@ function render(){
  } else if(page==="achievements"){
    main.innerHTML=renderAchievements();
  } else if(page==="news"){
-    main.innerHTML=`<button class="btn news-back" type="button" onclick="closeNews()">← ホームへ戻る</button><div class="eyebrow">1912CITIES UPDATES</div><div class="title">お知らせ</div><div class="sub">新機能・改善・不具合修正のお知らせを掲載します。</div><section class="card" style="margin-top:18px">${NEWS_ITEMS.map(item=>`<article class="news-item"><div class="news-meta">${esc(item.date)} · ${esc(item.version)}</div><div class="news-heading">${esc(item.title)}</div><div class="news-body">${esc(item.body)}</div></article>`).join("")}</section>`;
+    main.innerHTML=`<button class="btn news-back" type="button" onclick="closeNews()">← メインメニューへ戻る</button><div class="eyebrow">MY QUEST MAP UPDATES</div><div class="title">お知らせ</div><div class="sub">新機能・改善・不具合修正のお知らせを掲載します。</div><section class="card" style="margin-top:18px">${NEWS_ITEMS.map(item=>`<article class="news-item"><div class="news-meta">${esc(item.date)} · ${esc(item.version)}</div><div class="news-heading">${esc(item.title)}</div><div class="news-body">${esc(item.body)}</div></article>`).join("")}</section>`;
   } else if(page==="list"){
    if(areaView==="area"){areaRender();return}
    const prefs=[...new Set(MUNICIPALITIES.map(x=>x.pref))];
