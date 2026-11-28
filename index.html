@@ -13,40 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <title>My Quest Map Beta v0.99.9</title>
 <script>
-(function(){
- const themeKey="1912-theme",paletteKey="1912-palette",accentKey="1912-accent";
- const themes=["system","light","dark"],palettes=["classic","midnight","forest","sakura","sunset","mono"];
- const paletteDefaults={classic:"#2864e8",midnight:"#76a8ff",forest:"#47b889",sakura:"#d65b8c",sunset:"#d97430",mono:"#a3a3a3"};
- const accents=["#2864e8","#76a8ff","#47b889","#d65b8c","#d97430","#a3a3a3","#8b6de0","#dc5959"];
- const read=(key,fallback)=>{try{return localStorage.getItem(key)||fallback}catch(e){return fallback}};
- const save=(key,value)=>{try{localStorage.setItem(key,value)}catch(e){}};
- let theme=read(themeKey,"system"),palette=read(paletteKey,"classic"),accent=read(accentKey,"");
- if(!themes.includes(theme))theme="system";
- if(!palettes.includes(palette))palette="classic";
- if(!/^#[0-9a-fA-F]{6}$/.test(accent))accent="";
- const media=window.matchMedia("(prefers-color-scheme: dark)");
- function apply(){
-  const root=document.documentElement;
-  const dark=palette==="classic"?(theme==="dark"||(theme==="system"&&media.matches)):["midnight","forest","mono"].includes(palette);
-  root.dataset.theme=dark?"dark":"light";
-  root.dataset.palette=palette;
-  root.style.setProperty("--accent-user",accent||paletteDefaults[palette]);
-  const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.content=getComputedStyle(root).getPropertyValue("--bg").trim()||(dark?"#101722":"#f5f7fb");
-  document.querySelectorAll("[data-theme-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme)));
-  document.querySelectorAll("[data-palette-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.paletteChoice===palette)));
-  document.querySelectorAll("[data-accent-choice]").forEach(b=>b.setAttribute("aria-pressed",String((accent||paletteDefaults[palette]).toLowerCase()===b.dataset.accentChoice)));
-  const picker=document.getElementById("customAccent");if(picker)picker.value=accent||paletteDefaults[palette];
- }
- window.get1912Theme=()=>theme;
- window.get1912Palette=()=>palette;
- window.get1912Accent=()=>accent||paletteDefaults[palette];
- window.set1912Theme=next=>{if(!themes.includes(next))return;theme=next;palette="classic";save(themeKey,theme);save(paletteKey,palette);apply()};
- window.set1912Palette=next=>{if(!palettes.includes(next))return;palette=next;accent="";save(paletteKey,palette);save(accentKey,accent);apply()};
- window.set1912Accent=next=>{if(!/^#[0-9a-fA-F]{6}$/.test(next))return;accent=next.toLowerCase();save(accentKey,accent);apply()};
- if(media.addEventListener)media.addEventListener("change",apply);else if(media.addListener)media.addListener(apply);
- apply();
-})();
+(function(){const key="1912-theme",media=window.matchMedia("(prefers-color-scheme: dark)");let theme="system";try{theme=localStorage.getItem(key)||"system"}catch(e){}if(!["system","light","dark"].includes(theme))theme="system";function apply(){const root=document.documentElement,dark=theme==="dark"||(theme==="system"&&media.matches);root.dataset.theme=dark?"dark":"light";root.dataset.palette="classic";root.style.colorScheme=dark?"dark":"light";root.style.removeProperty("--accent-user");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?"#101722":"#f5f7fb";document.querySelectorAll("[data-theme-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.themeChoice===theme)))}window.get1912Theme=()=>theme;window.set1912Theme=next=>{if(!["system","light","dark"].includes(next))return;theme=next;try{localStorage.setItem(key,theme)}catch(e){}apply()};if(media.addEventListener)media.addEventListener("change",apply);else media.addListener(apply);apply()})();
 </script>
 <style>
 :root{--b:#2864e8;--bg:#f5f7fb;--ink:#152238;--muted:#718096;--line:#e7ecf3;--g:#15966e;--white:#fff}
@@ -480,6 +447,14 @@ main{padding:26px 24px}.eyebrow{font-size:10px;color:var(--b);font-weight:900;le
 :root[data-edition]:not([data-edition=""]) .tab.active{color:var(--edition-color)}
 :root[data-theme="dark"][data-edition]:not([data-edition=""]) .tab.active{color:color-mix(in srgb,var(--edition-color) 50%,white)}
 :root[data-edition]:not([data-edition=""]) .pref-item-bar i,:root[data-edition]:not([data-edition=""]) .mq-group-meter i{background:var(--edition-color)}
+</style><style>
+:root[data-theme="dark"]{--bg:#101722;--white:#1b2635;--ink:#e8eef8;--muted:#a8b6ca;--line:#354255;--accent-user:#86b4ff;--b:#86b4ff}
+:root[data-theme="dark"] body,:root[data-theme="dark"] .app{background:var(--bg);color:var(--ink)}
+:root[data-theme="dark"] .top,:root[data-theme="dark"] .tabs{background:#172231;color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .mq-historical,:root[data-theme="dark"] .input,:root[data-theme="dark"] .action,:root[data-theme="dark"] .pref-sort button,:root[data-theme="dark"] .pref-item,:root[data-theme="dark"] .stat,:root[data-theme="dark"] .calendar-cell,:root[data-theme="dark"] .btn:not(.primary):not(.white){background:var(--white);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .pref-item-bar,:root[data-theme="dark"] .mq-group-meter{background:var(--line)}
+:root[data-theme="dark"][data-edition]:not([data-edition=""]){--b:color-mix(in srgb,var(--edition-color) 50%,white);--accent-user:color-mix(in srgb,var(--edition-color) 50%,white)!important}
+:root[data-theme="dark"] .pref-sort button.active,:root[data-theme="dark"] .theme-choices button[aria-pressed="true"]{background:color-mix(in srgb,var(--b) 25%,var(--white));color:var(--ink);border-color:var(--b)}
 </style></head>
 <body>
 <div class="app">
@@ -1696,7 +1671,7 @@ function mqDetail(e){
  main.innerHTML+=`<section class="card"><div class="note">1912CITIESと訪問記録を共有します。</div><button class="btn primary" onclick="openBulkModal()">まとめて登録</button><input class="input" placeholder="自治体名を検索" value="${esc(mqQuery)}" oninput="mqQuery=this.value;mqPage=1;mqResults()"><select class="input" onchange="mqPref=this.value;mqPage=1;mqResults()"><option value="">全国</option>${MQ_PREFS.map(p=>`<option ${p===mqPref?"selected":""}>${esc(p)}</option>`).join("")}</select><div id="mqResults"></div></section>`;mqResults()
 }
 
-function mqSettings(){return `<button class="action" onclick="mqOpen()">← メインメニュー</button><div class="eyebrow">MY QUEST MAP · SETTINGS</div><div class="title">設定</div>${authSection()}<section class="card" style="margin-bottom:16px" aria-label="外観設定"><div class="cardtitle">🎨 外観設定</div><div class="sub">テーマとアクセントカラーを変更できます。設定はこの端末に保存されます。ライセンスのランク別デザインは変わりません。</div><div style="font-weight:800;font-size:12px;margin-top:14px">表示モード（クラシック用）</div><div class="theme-choices" role="group" aria-label="表示モード"><button type="button" data-theme-choice="system" aria-pressed="${window.get1912Theme()==="system"}" onclick="window.set1912Theme('system')">端末に合わせる</button><button type="button" data-theme-choice="light" aria-pressed="${window.get1912Theme()==="light"}" onclick="window.set1912Theme('light')">☀️ ライト</button><button type="button" data-theme-choice="dark" aria-pressed="${window.get1912Theme()==="dark"}" onclick="window.set1912Theme('dark')">🌙 ダーク</button></div><div style="font-weight:800;font-size:12px;margin-top:16px">テーマを選ぶ</div><div class="palette-choices" role="group" aria-label="カラーテーマ"><button type="button" class="palette-choice" data-palette-choice="classic" aria-pressed="${window.get1912Palette()==="classic"}" onclick="window.set1912Palette('classic')"><span class="palette-sample" style="background:#f5f7fb"><i style="background:#2864e8"></i></span>クラシック</button><button type="button" class="palette-choice" data-palette-choice="midnight" aria-pressed="${window.get1912Palette()==="midnight"}" onclick="window.set1912Palette('midnight')"><span class="palette-sample" style="background:#101722"><i style="background:#76a8ff"></i></span>ミッドナイト</button><button type="button" class="palette-choice" data-palette-choice="forest" aria-pressed="${window.get1912Palette()==="forest"}" onclick="window.set1912Palette('forest')"><span class="palette-sample" style="background:#101e1a"><i style="background:#47b889"></i></span>フォレスト</button><button type="button" class="palette-choice" data-palette-choice="sakura" aria-pressed="${window.get1912Palette()==="sakura"}" onclick="window.set1912Palette('sakura')"><span class="palette-sample" style="background:#fff4f7"><i style="background:#d65b8c"></i></span>サクラ</button><button type="button" class="palette-choice" data-palette-choice="sunset" aria-pressed="${window.get1912Palette()==="sunset"}" onclick="window.set1912Palette('sunset')"><span class="palette-sample" style="background:#fff6ed"><i style="background:#d97430"></i></span>サンセット</button><button type="button" class="palette-choice" data-palette-choice="mono" aria-pressed="${window.get1912Palette()==="mono"}" onclick="window.set1912Palette('mono')"><span class="palette-sample" style="background:#181818"><i style="background:#a3a3a3"></i></span>モノクローム</button></div><div style="font-weight:800;font-size:12px;margin-top:16px">アクセントカラー</div><div class="accent-choices" role="group" aria-label="アクセントカラー"><button type="button" class="accent-choice" style="background:#2864e8" data-accent-choice="#2864e8" aria-pressed="${window.get1912Accent()==="#2864e8"}" aria-label="アクセントカラー #2864e8" onclick="window.set1912Accent('#2864e8')"></button><button type="button" class="accent-choice" style="background:#76a8ff" data-accent-choice="#76a8ff" aria-pressed="${window.get1912Accent()==="#76a8ff"}" aria-label="アクセントカラー #76a8ff" onclick="window.set1912Accent('#76a8ff')"></button><button type="button" class="accent-choice" style="background:#47b889" data-accent-choice="#47b889" aria-pressed="${window.get1912Accent()==="#47b889"}" aria-label="アクセントカラー #47b889" onclick="window.set1912Accent('#47b889')"></button><button type="button" class="accent-choice" style="background:#d65b8c" data-accent-choice="#d65b8c" aria-pressed="${window.get1912Accent()==="#d65b8c"}" aria-label="アクセントカラー #d65b8c" onclick="window.set1912Accent('#d65b8c')"></button><button type="button" class="accent-choice" style="background:#d97430" data-accent-choice="#d97430" aria-pressed="${window.get1912Accent()==="#d97430"}" aria-label="アクセントカラー #d97430" onclick="window.set1912Accent('#d97430')"></button><button type="button" class="accent-choice" style="background:#a3a3a3" data-accent-choice="#a3a3a3" aria-pressed="${window.get1912Accent()==="#a3a3a3"}" aria-label="アクセントカラー #a3a3a3" onclick="window.set1912Accent('#a3a3a3')"></button><button type="button" class="accent-choice" style="background:#8b6de0" data-accent-choice="#8b6de0" aria-pressed="${window.get1912Accent()==="#8b6de0"}" aria-label="アクセントカラー #8b6de0" onclick="window.set1912Accent('#8b6de0')"></button><button type="button" class="accent-choice" style="background:#dc5959" data-accent-choice="#dc5959" aria-pressed="${window.get1912Accent()==="#dc5959"}" aria-label="アクセントカラー #dc5959" onclick="window.set1912Accent('#dc5959')"></button></div><div class="custom-accent-row"><label for="customAccent" style="font-size:12px">好きな色を選ぶ</label><input type="color" id="customAccent" value="${window.get1912Accent()}" onchange="window.set1912Accent(this.value)"></div></section>
+function mqSettings(){return `<button class="action" onclick="mqOpen()">← メインメニュー</button><div class="eyebrow">MY QUEST MAP · SETTINGS</div><div class="title">設定</div>${authSection()}<section class="card" style="margin-bottom:16px" aria-label="外観設定"><div class="cardtitle">🎨 外観設定</div><div class="sub">表示モードは全エディションに適用されます。エディション固有のカラーは維持されます。</div><div style="font-weight:800;font-size:12px;margin-top:14px">表示モード</div><div class="theme-choices" role="group" aria-label="表示モード"><button type="button" data-theme-choice="system" aria-pressed="${window.get1912Theme()==="system"}" onclick="window.set1912Theme('system')">端末に合わせる</button><button type="button" data-theme-choice="light" aria-pressed="${window.get1912Theme()==="light"}" onclick="window.set1912Theme('light')">☀️ ライト</button><button type="button" data-theme-choice="dark" aria-pressed="${window.get1912Theme()==="dark"}" onclick="window.set1912Theme('dark')">🌙 ナイト</button></div></section>
    
     <section class="card"><div class="cardtitle">データ管理</div><div class="backup-actions"><button class="btn primary" onclick="exportData()">市区町村・行政区のバックアップ</button><label class="btn backup-import-label" for="restoreFile">バックアップから復元</label><input type="file" id="restoreFile" accept=".json,application/json" onchange="importData(this.files[0]);this.value=''" hidden></div><div class="note">訪問記録・制覇順・ライセンス情報に加え、保存写真・GPS座標・メモもバックアップに含まれる場合があります。ファイルの共有・公開には注意してください。復元前に内容を確認し、同意した場合のみ上書きします。</div></section>`}
 function render(){
