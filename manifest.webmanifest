@@ -1,7 +1,7 @@
 {
-  "name": "1912CITIES",
-  "short_name": "1912CITIES",
-  "description": "1,741市区町村＋171行政区の訪問記録アプリ",
+  "name": "My Quest Map",
+  "short_name": "My Quest Map",
+  "description": "都道府県・市区町村・行政区の訪問記録と旅の管理アプリ",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f5f7fb",
