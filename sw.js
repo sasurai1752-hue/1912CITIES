@@ -1,4 +1,4 @@
-const CACHE="1912cities-offline-v1.0.3";
+const CACHE="1912cities-offline-v1.0.4";
 const root=new URL("./",self.location.href);
 const shell=new URL("index.html",root).href;
 const assets=["mqm-icon.png","mqm-logo.png","manifest.webmanifest?v=2","auth-config.js"].map(x=>new URL(x,root).href).concat(["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js","https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.94.1/dist/umd/supabase.min.js","https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"]);
